@@ -307,19 +307,6 @@ def getProfileBounds(profile):
     else:
         return profile.boundingBox # Return the BBOX for the profile since it's got an outer loop
 
-    """    # Get the combined bbox for the outer loop's curves
-    # This is no longer needed.  Also was returning bounds outside profile
-    bbox = None
-    for iCurve in range(outerLoop.profileCurves.count):
-        curve = outerLoop.profileCurves.item(iCurve)
-        if bbox == None:
-            bbox = curve.boundingBox.copy()
-        else:
-            bbox.combine(curve.boundingBox)
-
-    return bbox
-    """
-
 # Get the selected profile; otherwise None
 def getSelectedProfile():
     profile = None
@@ -698,7 +685,7 @@ class MyHTMLEventHandler(adsk.core.HTMLEventHandler):
 
             # This handler can receive the return value from the JS fusionJavaScriptHandler() call.
             # If the action value isn't present then ignore this call.
-            if data == '' or not 'action' in data:
+            if not isinstance(data, dict) or 'action' not in data:
                 return
             
             theAction = data['action']
@@ -784,7 +771,7 @@ class CreateVoronoiCommandExecuteHandler(adsk.core.CommandEventHandler):
 
         if _svgFilePath == '':
             print("ERROR: Missing the SVG filepath")
-            return ()
+            return
 
         # Get the specified sketch or create one if none found
         design = _app.activeProduct
@@ -893,7 +880,6 @@ def run(context):
         if context['IsApplicationStartup'] is False:
             _ui.messageBox('The "Voronoi Sketch Generator" command has been added\nto the SOLID->CREATE panel dropdown of the DESIGN workspace.\n\nTo run the command, select the SOLID->CREATE dropdown\nthen select "Voronoi Sketch Generator".')
     except Exception:
-        #pass
         if _ui:
             _ui.messageBox('Failed:\n{}'.format(traceback.format_exc()))
 

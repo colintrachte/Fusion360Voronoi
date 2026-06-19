@@ -113,7 +113,21 @@ $(function() {
     });
 
     $('#publishToFusionBtn').on('click', function () {
+        var $btn = $(this);
+        $btn.prop('disabled', true).text('Publishing...');
+        // Re-enable after a few seconds as a fallback in case Fusion doesn't respond
+        setTimeout(function() {
+            $btn.prop('disabled', false).text('Publish to Fusion');
+        }, 5000);
         sendEventPublishToFusion();
+    });
+
+    $('#regenerateBtn').on('click', function() {
+        // Re-seed the random number generator so a different layout is produced
+        var seed = new Date().getTime();
+        if (seed < 0) seed = -seed;
+        lastRandom = primeNumbers[(seed % primeNumbers.length)] * seed;
+        forceUpdate();
     });
 
     $('#downloadSVGBtn').on('click', function() {
@@ -155,7 +169,7 @@ $(function() {
 
     function propertyCellCount(defaultCount = 100) {
         var count = parseInt($valueCellCount.val());
-        if (count !== NaN && count > 1 && count < 2000) {
+        if (!isNaN(count) && count >= 2 && count <= 500) {
             return count;
         }
         else {
@@ -195,8 +209,8 @@ $(function() {
 
     function propertyCellScale(defaultPct = 1.0) {
         var pct = parseInt($valueCellScale.val());
-        return (pct !== NaN) ? pct / 100 : defaultPct;
-    }    
+        return (!isNaN(pct)) ? pct / 100 : defaultPct;
+    }
 
     // For the cell edge style
     const $valueCellEdgeStyle = $('#edgeStyleSelect');
@@ -214,7 +228,7 @@ $(function() {
         Triangle: 6,
         Pentagon: 7,
         Hexagon: 8,
-        Octogon: 9
+        Octagon: 9
     };
 
     function propertyCellEdgeStyle(defaultStyle = CellEdgeStyle.Curved) {
@@ -499,11 +513,11 @@ $(function() {
 
     function propertyViewScale(defaultScale = 1) {
         var val = parseInt($valueViewScale.val());
-        return (val !== NaN && val !== 0) ? val/100 : defaultScale;
+        return (!isNaN(val) && val !== 0) ? val/100 : defaultScale;
     }
 
     function setPropertyViewScale(newScale) {
-        if (newScale !== NaN) {
+        if (!isNaN(newScale)) {
             newScale = newScale * 100;
             if (newScale >= 1 && newScale <= 200) {
                 $valueViewScale.val(newScale);
@@ -541,9 +555,25 @@ $(function() {
         $valueCellScale.prop( "disabled", !isShape );
 
         $valueCellEdgeStyle.prop( "disabled", isEnabled );
+        $valueCurveAmount.prop( "disabled", isEnabled );
         $valueCellCount.prop( "disabled", isEnabled );
         $valueLloyds.prop( "disabled", isEnabled );
         $valuePagePadding.prop( "disabled", isEnabled );
+    }
+
+    // Curve amount (only active for Curved style)
+    const $curveAmountGroup = $('#curveAmountGroup');
+    const $valueSpanCurveAmount = $('#curveAmountValueSpan');
+    const $valueCurveAmount = $('#curveAmountRange');
+    $valueSpanCurveAmount.html($valueCurveAmount.val());
+    $valueCurveAmount.on('input change', () => {
+        $valueSpanCurveAmount.html($valueCurveAmount.val());
+        updateView();
+    });
+
+    function propertyCurveAmount(defaultAmt = 1.0) {
+        var pct = parseInt($valueCurveAmount.val());
+        return (!isNaN(pct)) ? pct / 100 : defaultAmt;
     }
 
     // Change in the cell edge style
@@ -554,8 +584,18 @@ $(function() {
         $valueCellGap.prop( "disabled", isShape );
         $valueCellScale.prop( "disabled", !isShape );
 
+        var isCurved = (cellStyle == CellEdgeStyle.Curved);
+        if (isCurved) {
+            $curveAmountGroup.show();
+        } else {
+            $curveAmountGroup.hide();
+        }
+
         updateView();
     }
+
+    // Set initial curve amount visibility based on default style
+    cellEdgeStyleChanged();
 
 
     /////////////////////////////////////////////////////////////////////////
@@ -960,15 +1000,18 @@ $(function() {
         // it exists.  Otherwise, within the profile path.
         if (profilePath !== null) {
             sites = [];
+            var maxAttempts = countCells * 100;
+            var attempts = 0;
             for (var iCells = 0; iCells < countCells; ++iCells) {
                 var siteX = nextRandomNumber() * _pageWidthInner + padding;
                 var siteY = nextRandomNumber() * _pageHeightInner + padding;
-                
+
                 if (profilePath.contains(new paper.Point(siteX, siteY))) {
                     sites.push([siteX, siteY]);
                 }
                 else {
                     --iCells; // Try again
+                    if (++attempts >= maxAttempts) break;
                 }
 
                 if (sites.length >= countCells) {
@@ -1084,12 +1127,13 @@ $(function() {
                 var point = points[i];
 
                 if (edgeStyle == CellEdgeStyle.Curved) {
+                    var curveAmt = propertyCurveAmount();
                     var next = points[(i + 1) == points.length ? 0 : i + 1];
                     var vector = pointOp(pointOp(next, point, POINT_OP.Sub), 2, POINT_OP.Div);
                     path.add({
                         point: pointOp(point, vector, POINT_OP.Add),
-                        handleIn: pointOp(vector, -1, POINT_OP.Mul),
-                        handleOut: vector
+                        handleIn: pointOp(vector, -curveAmt, POINT_OP.Mul),
+                        handleOut: pointOp(vector, curveAmt, POINT_OP.Mul)
                     });
                 }
                 else if (edgeStyle == CellEdgeStyle.Straight) {
@@ -1146,7 +1190,7 @@ $(function() {
                 else if (edgeStyle == CellEdgeStyle.Hexagon) {
                     path = new paper.Path.RegularPolygon(pointCenter, 6, halfDist);
                 }
-                else if (edgeStyle == CellEdgeStyle.Octogon) {
+                else if (edgeStyle == CellEdgeStyle.Octagon) {
                     path = new paper.Path.RegularPolygon(pointCenter, 8, halfDist);
                 }
 
@@ -1304,7 +1348,7 @@ $(function() {
     var scaleLast = 1;
 
     function scaleView(newScale) {
-        if (newScale !== NaN && newScale !== scaleLast) {
+        if (!isNaN(newScale) && newScale !== scaleLast) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             paper.view.scale(1/scaleLast, new paper.Point(0, 0));
             setPropertyViewScale(newScale);
@@ -1318,7 +1362,7 @@ $(function() {
         // If sidebar is visible we reduce to fit; otherwise no reduction
         var canvasWidthMargin = 310;    // px
         var sidebarLeftMargin = parseInt($('#sidebar').css('margin-left'), 10);
-        if (sidebarLeftMargin == NaN || sidebarLeftMargin !== 0) {
+        if (isNaN(sidebarLeftMargin) || sidebarLeftMargin !== 0) {
             canvasWidthMargin = 60;
         }
 
@@ -1602,13 +1646,15 @@ $(function() {
             else {
                 // Not running within Fusion so show the SVG download button and update view
                 $("#downloadSVGBtn").show();
-                forceUpdate(); 
+                $("#regenerateBtn").show();
+                forceUpdate();
             }
             return;
         }
 
         $("#publishToFusionBtn").show();    // Show the publish button
         $("#downloadSVGBtn").hide();        // Hide the SVG download button (REVIEW: Blocked by the embedded browser)
+        $("#regenerateBtn").show();
 
         // Package up data as JSON
         var jsonDataStr = `{

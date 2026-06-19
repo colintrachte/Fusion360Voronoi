@@ -10,7 +10,7 @@ This is an [Autodesk Fusion](http://fusion360.autodesk.com/) add-in for generati
 
 It's possible to select an existing sketch, a sketch profile, a planar face of a body, or one of the (XY, XZ, YZ) construction planes as the target of the generated diagram.  When a sketch profile is selected, it will be used to define the bounds and to clip the generated diagram.  When a planar face is selected, a new sketch is created on the face and the face's outline becomes the profile used to bound and clip the diagram.
 
-Several styles of Voronoi diagrams may be created.  Each cell in a diagram has an outer edge.  The "edge style" may be specified as "Curves" or "Straight".  Selecting one of these styles will create a familiar style of Voronoi diagram.
+Several styles of Voronoi diagrams may be created.  Each cell in a diagram has an outer edge.  The "edge style" may be specified as "Curved" or "Straight".  Selecting one of these styles will create a familiar style of Voronoi diagram.
 
 The other styles place symbols at each cell location.  For example, selecting the "Triangle" style will place a triangle at each cell location.  Note that this is still an experimental feature and being refined.
 
@@ -69,37 +69,40 @@ Note, installing the add-in into the Fusion add-ins folder allows it to be found
 
     * On the top title bar are:
         - Left button toggles the settings palette opened or closed.
-        - Publish button will add the diagram into Fusion.
-        - Download SVG button can be used to download the diagram to a local drive.  (Standalone version only)
+        - **Publish** button will add the diagram into Fusion.
+        - **Regenerate** button generates a new random arrangement of cells with the current settings.
+        - **Download SVG** button can be used to download the diagram to a local drive.  (Standalone version only)
     * On the left side of the palette are the settings that control the voronoi generation.  See below for details.
         - **Cell Style**
-            This dropdown is used to define how the cells are rendered.  The first two, Curves and Straight, create the two most common style of voronoi patterns.  The remaining options are shapes/symbols.  Selecting a shape will cause one to be inserted at the centroid of each cell and scaled to fit within the cell.  Note that the scaling is not perfect at the moment.  The rotation of each symbol is also set to a random value.
+            This dropdown is used to define how the cells are rendered.  The first two, Curved and Straight, create the two most common styles of Voronoi patterns.  The remaining options are shapes/symbols: Circle, Square, Rounded Square, Star, Triangle, Pentagon, Hexagon, and Octagon.  Selecting a shape will cause one to be inserted at the centroid of each cell and scaled to fit within the cell.  The rotation of each symbol is set to a random value.
             __Note: Changing this will modify the current voronoi pattern__
+        - **Curve Amount**
+            Controls the curviness of cell edges.  Only active when the Curved style is selected.
         - **Cell Count**
             This sets the number of cells.  Note that a large number (> 100) of cells may take a while to generate (sometimes several minutes).
             __Note: Changing this will modify the current voronoi pattern__
         - **Cell Gap**
-            This scales the cells so that there is a gap of the specified size between the cells. This only effects Curved and Linear cell styles.
+            This scales the cells so that there is a gap of the specified size between the cells. This only affects Curved and Straight cell styles.
         - **Shape Scale**
-            This scales the shapes.  This only effects cell styles other than Curved and Linear.
+            This scales the shapes.  This only affects cell styles other than Curved and Straight.
         - **Relaxation**
             This is used to 'relax' the spacing between the cells.  It's useful for normalizing the distances between cells and especially when using symbol styles (e.g. Stars).  More information below in the 'Relaxation' section.
         - **Clip Outside**
-            Checking this will clip (remove) and cells outside of the profile
+            Checking this will clip (remove) any cells outside of the profile.  Only available when a profile or face is selected.
         - **Clip Intersecting**
-            Checking this will clip (remove) and cells that intersect the profile
-        - **Add Border**
+            Checking this will clip (remove) any cells that intersect the profile.  Only available when a profile or face is selected.
+        - **Show Border**
             Toggle the drawing of the bounds/border as specified by the width and height values.
         - **Padding**
             Adds a boundary between the pattern and the border.
         - **Zoom Amount**
-            This is used to zoom the view in/out.  It does not effect the result inserted into the sketch.  It's useful for when your palette window is too small and obscures some of the diagram.
+            This is used to zoom the view in/out.  It does not affect the result inserted into the sketch.  It's useful for when your palette window is too small and obscures some of the diagram.
         - **Enable Cell Editor**
-            **BETA FEATURE** This is work-in-progress.  When enabled, this provides basic cell editing support.  It also locks down the options that will dynamicall generate or modify the current design.  See more details in the "Voronoi Cell Editor" section below.
+            **BETA FEATURE** This is work-in-progress.  When enabled, this provides basic cell editing support.  It also locks down the options that would dynamically generate or modify the current design.  See more details in the "Voronoi Cell Editor" section below.
 
 7. Adjust the settings to find a voronoi diagram that you like then click the 'Publish' button.
     Note, for voronoi diagrams with many cells (>100), there may be a delay before the palette closes and the main window appears.
-8. The voronoi diagram should now appear the document window.
+8. The voronoi diagram should now appear in the document window.
 
 Once the voronoi diagram is added to a sketch, I will usually project the geometry onto a surface and then modify from there.  Or, use the pattern to cut or extrude on a body surface.  This is even possible on curved surfaces.
 
@@ -119,13 +122,12 @@ It's also possible to select a planar face of a body directly.  The add-in will 
     - Click 'Use Profile Size'
 5. Click 'Voronoi Editor'
 
-At this point the palette will be appear and the circular profile contaning a voronoi diagram.
+At this point the palette will appear and show the circular profile containing a voronoi diagram.
 
 ![Voronoi Editor with Profile](./images/VoronoiSketchGenerator_Profile.png)
 
-7. Once satisified with the voronoi, click 'Publish'.
+7. Once satisfied with the voronoi, click 'Publish'.
 8. The voronoi diagram has now been inserted into the sketch created on the top of the cylinder.
-    - ***NOTE*** There's an issue with the voronoi not being inserted at the correct offset.  See the 'TODO and ISSUES' section below for how to move to the correct location.
 9. Now that the voronoi is over the top of the cylinder, let's cut into the cylinder.
 10. Change your Selection Filters to 'Sketch Profiles'
 11. Select all of the voronoi cells/curves.  The surface of the cylinder may also be selected, shift unselect just the cylinder surface and leave all the voronoi cells selected.
@@ -139,7 +141,7 @@ At this point the palette will be appear and the circular profile contaning a vo
 
 ## Cell Gap
 
-This setting scales the cells so that there is a gap of the specified size between the cells.  This only effects Curved and Linear cell styles.
+This setting scales the cells so that there is a gap of the specified size between the cells.  This only affects Curved and Straight cell styles.
 
 Here are views of a Voronoi after changing the setting between 0 and 4.5mm.
 
@@ -182,22 +184,10 @@ One workaround is needed at the point you want to create the Voronoi sketch.  He
     1. Enter the width and height so that it matched the rectangle that bounds the sphere.
     1. Click the Voronoi Editor button
 1. Create the Voronoi pattern you desire then click Publish to Fusion
-1. The Voronoi will be added as a new Sketch. This is where the workaround begins as it should have been added to the selected sketch.
-1. Edit the sketch containing the Voronoi. Select the sketch profiles and point. Then select Copy from the context menu.
-1. Close the sketch and edit the sketch you created on the offset plane.
-1. Click Paste in the context menu to paste the Voronoi sketch.
-1. Now select and move it to the correct location.
-1. Continue on as shown in the video
-
-Sorry for the work-around. Will try to figure it out.
+1. The Voronoi will be added to the selected sketch.  Continue on as shown in the video.
 
 ## TODO and Issues
 
-- Voronoi patterns with straight lines will have fixed contraints automatically added by Fusion on import. If the lines of the cells are all black, then that is what has happened. To be able to edit/move/etc the voronoi cells, you must Unlock the lines using these steps:
-    1. Edit the sketch containing the voronoi
-    2. Click on the Fix/UnFix constraint button from the toolbar (looks like a lock)
-    3. The the Unfix tool active, drag a selection box around all of the voronoi elements
-        - On release from selection the lines should all turn blue.  If any are still black, try the steps above again.
 - Inserting a voronoi diagram with many cells may cause Fusion to hang for a long time.  There may be no workaround on the add-in side.
 
 ## Examples
@@ -216,14 +206,14 @@ Warning: These may or may not work!
 
 **Voronoi Cell Editor**
 
-This release contains a work in progress to allow locking and editing a Voronoi diagram.  This work isn't perfect and has lots of quirks.  But, it does allow one to make various changes to the diagram before publishing to Fusion 360.  Of course you may always just publish and edit within Fusion 360.
+This release contains a work in progress to allow locking and editing a Voronoi diagram.  This work isn't perfect and has lots of quirks.  But, it does allow one to make various changes to the diagram before publishing to Fusion.  Of course you may always just publish and edit within Fusion.
 
 - Enable Cell Editor Checkbox
     - Checkmark this to 'lock' the Voronoi diagram.  This will disable some of the controls that normally cause the diagram to be dynamically updated.  It will also enable the editing support.
 
 When the edit support is enabled, you may perform the following operations:
 
-- Cursor over the diagram to auto-select a Voronoi cell.  You will see handles appear on a seleced cell.
+- Cursor over the diagram to auto-select a Voronoi cell.  You will see handles appear on a selected cell.
 - Edit Cell Edge
     - Move cursor over a control point handle then drag the handle
 - Add Cell Edge Control Point

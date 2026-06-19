@@ -60,6 +60,17 @@
                         <small id="edgeStyleHelp" class="form-text text-muted">Set edges or symbol cell style</small>
                     </div>
                     
+                    <div class="form-group" id="curveAmountGroup" style="display: none;">
+                        <label for="curveAmountRange">Curve Amount</label>
+                        <div class="d-flex justify-content-center">
+                            <div class="w-75">
+                                <input type="range" class="form-control custom-range" id="curveAmountRange" min="0" max="100" value="100" aria-describedby="curveAmountHelp">
+                            </div>
+                            <span class="font-weight-bold text-primary ml-2" id="curveAmountValueSpan" style="display: inline-block; width: 2em;"></span>
+                        </div>
+                        <small id="curveAmountHelp" class="form-text text-muted">Curviness of cell edges (Curved style only)</small>
+                    </div>
+
                     <div class="form-group">
                         <label for="cellCountRange">Cell Count</label>
                         <div class="d-flex justify-content-center">
@@ -188,8 +199,9 @@
                 
                 <div class="collapse navbar-collapse" id="navbarMain">
                     <form class="form-inline my-2 my-md-0">
-                        <button class="btn btn-outline-success my-2 my-sm-0 ml-3" type="submit" id="publishToFusionBtn" style="display: none;">Publish to Fusion</button>
+                        <button class="btn btn-outline-success my-2 my-sm-0 ml-3" type="button" id="publishToFusionBtn" style="display: none;">Publish to Fusion</button>
                         <button class="btn btn-outline-secondary my-2 my-sm-0 ml-3" type="button" id="downloadSVGBtn" style="display: none;">Download SVG</button>
+                        <button class="btn btn-outline-info my-2 my-sm-0 ml-3" type="button" id="regenerateBtn" style="display: none;">Regenerate</button>
                     </form>
                 </div>
             </nav>
