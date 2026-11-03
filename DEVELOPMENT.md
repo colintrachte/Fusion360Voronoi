@@ -64,7 +64,7 @@ The host sends messages using `palette.sendInfoToHTML(action, data)`:
 
 | Channel / Action | Data Payload | Purpose |
 | :--- | :--- | :--- |
-| `'init'` | JSON string: `{"units": string, "width": string, "height": string, "profile": [[{x, y}, ...]]}` | Passes document units (normalized to centimeters), bounding dimensions, and sampled outline points of the selected face/profile. |
+| `'init'` | JSON string: `{"units": string, "width": string, "height": string, "profile": [[{x, y}, ...]], "margin": string, "cellCount": int, "cellGap": string, "cellStyle": int, "quickGenerate": bool}` | Passes document units, dimensions, profile outline points, basic settings, and quickGenerate flag. When `quickGenerate: true`, JS computes the Voronoi diagram headlessly and publishes the SVG immediately without displaying the palette window. |
 
 > [!NOTE]
 > All dimensions passed across the IPC boundary are expressed in **centimeters**, conforming to Autodesk Fusion's internal geometric representation.

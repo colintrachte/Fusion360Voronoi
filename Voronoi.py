@@ -15,6 +15,7 @@ _PALETTE_ID = 'VoronoiPalette'
 _PALETTE_TITLE = 'Voronoi Sketch Generator'
 _PALETTE_HTML_FILENAME = 'Voronoi.html'
 _PALETTE_OK_BUTTON_TEXT = 'Voronoi Editor'
+_PALETTE_GENERATE_BUTTON_TEXT = 'Generate'
 
 _SOLID_CREATE_PANEL_ID = 'SolidCreatePanel'
 _CREATE_VORONOI_CMD_ID = 'createVoronoiCmdId'
@@ -26,6 +27,15 @@ _VALUE_INPUT_ID_HEIGHT = 'heightValueInputId'
 _VALUE_INPUT_ID_WIDTH_PROFILE = 'widthProfileValueInputId'
 _VALUE_INPUT_ID_HEIGHT_PROFILE = 'heightProfileValueInputId'
 _BOOL_INPUT_ID_APPLY_PROFILE_SIZE = 'applyProfileSizeBoolValueInputId'
+
+_VALUE_INPUT_ID_MARGIN = 'marginValueInputId'
+_SLIDER_INPUT_ID_CELL_COUNT = 'cellCountSliderInputId'
+_VALUE_INPUT_ID_CELL_GAP = 'cellGapValueInputId'
+_DROPDOWN_INPUT_ID_CELL_STYLE = 'cellStyleDropDownInputId'
+_BOOL_INPUT_ID_OPEN_EDITOR = 'openDetailedEditorBoolInputId'
+
+_CELL_STYLE_CURVED = 'Curved'
+_CELL_STYLE_STRAIGHT = 'Straight'
 
 _SELECTION_INPUT_ID_TARGET = 'targetSelectionInputId'
 _DROPDOWN_INPUT_ID_CONSTRUCTION_PLANE = 'constructionPlaneDropDownInputId'
@@ -79,12 +89,25 @@ _widthProfileStringValueCommandInput = adsk.core.StringValueCommandInput.cast(No
 _heightProfileStringValueCommandInput = adsk.core.StringValueCommandInput.cast(None)
 _applyProfileSizeBoolValueInput = adsk.core.BoolValueCommandInput.cast(None)
 
+# Basic Settings Command Inputs & State
+_perimeterMargin = 0.2  # centimeters (default 2mm)
+_cellCount = 60
+_cellGap = 0.1          # centimeters (default 1mm)
+_cellStyle = 0          # 0: Curved, 1: Straight
+_openDetailedEditor = False
+
+_marginValueCommandInput = adsk.core.ValueCommandInput.cast(None)
+_cellCountCommandInput = adsk.core.IntegerSliderCommandInput.cast(None)
+_cellGapValueCommandInput = adsk.core.ValueCommandInput.cast(None)
+_cellStyleDropDownInput = adsk.core.DropDownCommandInput.cast(None)
+_openDetailedEditorBoolInput = adsk.core.BoolValueCommandInput.cast(None)
+
 #############################################################################
 
 # Reset some of the variables before dialog appears
 def resetState():
     global _profilePoints, _profileSketchName, _profileSketch, _profileOrigin, _profileWidth, _profileHeight, _selectedSketchName, _selectedSketch, _svgFilePath
-    global _selectedFace
+    global _selectedFace, _openDetailedEditor
     _profilePoints = []
     _profileSketchName = ''
     _profileSketch = None
@@ -95,6 +118,7 @@ def resetState():
     _selectedSketch = None
     _svgFilePath = ''
     _selectedFace = None
+    _openDetailedEditor = False
 
 
 # Get the selected sketch name; otherwise an empty string
@@ -381,12 +405,23 @@ def setFixedSketchPoints(sketchCurves, flag):
 def sendInitInfoToHTML(palette):
 
     global _units, _widthVoronoi, _heightVoronoi, _profilePoints
+    global _perimeterMargin, _cellCount, _cellGap, _cellStyle, _openDetailedEditor
 
     profile_data = [
         [{"x": f"{pt.x:.4f}", "y": f"{pt.y:.4f}"} for pt in path]
         for path in _profilePoints
     ]
-    payload = {"units": _units, "width": str(_widthVoronoi), "height": str(_heightVoronoi), "profile": profile_data}
+    payload = {
+        "units": _units,
+        "width": str(_widthVoronoi),
+        "height": str(_heightVoronoi),
+        "profile": profile_data,
+        "margin": str(_perimeterMargin),
+        "cellCount": _cellCount,
+        "cellGap": str(_cellGap),
+        "cellStyle": _cellStyle,
+        "quickGenerate": not _openDetailedEditor,
+    }
     palette.sendInfoToHTML('init', json.dumps(payload))
 
 
@@ -498,11 +533,34 @@ class VoronoiCommandInputChangedHandler(adsk.core.InputChangedEventHandler):
                     _widthValueCommandInput.value = 0
                     _heightValueCommandInput.value = 0
 
+            elif changedInput.id == _BOOL_INPUT_ID_OPEN_EDITOR:
+                global _openDetailedEditor
+                _openDetailedEditor = _openDetailedEditorBoolInput.value
+                try:
+                    cmd = adsk.core.Command.cast(eventArgs.firingEvent.sender)
+                    if cmd:
+                        if _openDetailedEditor:
+                            cmd.okButtonText = _PALETTE_OK_BUTTON_TEXT
+                        else:
+                            cmd.okButtonText = _PALETTE_GENERATE_BUTTON_TEXT
+                except Exception:
+                    pass
+
             # Make sure to save these for later as they might have changed
             if _widthValueCommandInput.isValidExpression:
                 _widthVoronoi = _widthValueCommandInput.value
             if _heightValueCommandInput.isValidExpression:
                 _heightVoronoi = _heightValueCommandInput.value
+
+            global _perimeterMargin, _cellCount, _cellGap, _cellStyle
+            if _marginValueCommandInput and _marginValueCommandInput.isValidExpression:
+                _perimeterMargin = _marginValueCommandInput.value
+            if _cellCountCommandInput:
+                _cellCount = _cellCountCommandInput.value
+            if _cellGapValueCommandInput and _cellGapValueCommandInput.isValidExpression:
+                _cellGap = _cellGapValueCommandInput.value
+            if _cellStyleDropDownInput and _cellStyleDropDownInput.selectedItem:
+                _cellStyle = 0 if _cellStyleDropDownInput.selectedItem.name == _CELL_STYLE_CURVED else 1
 
         except Exception:
             if _ui:
@@ -533,10 +591,12 @@ class VoronoiCommandExecuteHandler(adsk.core.CommandEventHandler):
         super().__init__()
     def notify(self, args):
         try:
+            global _openDetailedEditor
+
             # Create and display the palette.
             palette = _ui.palettes.itemById(_PALETTE_ID)
             if not palette:
-                palette = _ui.palettes.add(_PALETTE_ID, _PALETTE_TITLE, _PALETTE_HTML_FILENAME, True, True, True, 1120, 940, True)
+                palette = _ui.palettes.add(_PALETTE_ID, _PALETTE_TITLE, _PALETTE_HTML_FILENAME, _openDetailedEditor, True, True, 1120, 940, True)
 
                 # Float the palette.
                 palette.dockingState = adsk.core.PaletteDockingStates.PaletteDockStateFloating
@@ -554,15 +614,8 @@ class VoronoiCommandExecuteHandler(adsk.core.CommandEventHandler):
                 palette.closed.add(onClosed)
                 _handlers.append(onClosed)
 
-                # HACK: On creation, the html in the palette will callback to get the setup information
-                # Normally we would send it with sendInfoToHTML.  But that doesn't work on create.
-                # It does work on subsequent calls, therefore it's below.
-
             else:
-                palette.isVisible = True
-
-                # HACK: We are doing this here and not in create above since the msg never is
-                # received by the browser that first time.  Handled in a html callback.
+                palette.isVisible = _openDetailedEditor
                 sendInitInfoToHTML(palette)
 
         except Exception:
@@ -640,8 +693,46 @@ class VoronoiCommandCreatedHandler(adsk.core.CommandCreatedEventHandler):
             _applyProfileSizeBoolValueInput = cmdInputs_.addBoolValueInput(_BOOL_INPUT_ID_APPLY_PROFILE_SIZE, 'Use Profile Size', False, './/resources//CopyProfileSize')
             _applyProfileSizeBoolValueInput.isVisible = False
 
-            # Change the OK button text to indicate we will show the voronoi editor palette
-            cmd.okButtonText = _PALETTE_OK_BUTTON_TEXT
+            # Create default values in document units for margin and gap
+            _default_margins = {
+                'in': '0.1 in',
+                'ft': '0.01 ft',
+                'mm': '2.0 mm',
+            }
+            _margin_str = _default_margins.get(_units, '0.2 cm')
+            value_margin = adsk.core.ValueInput.createByString(_margin_str)
+
+            _default_gaps = {
+                'in': '0.05 in',
+                'ft': '0.005 ft',
+                'mm': '1.0 mm',
+            }
+            _gap_str = _default_gaps.get(_units, '0.1 cm')
+            value_gap = adsk.core.ValueInput.createByString(_gap_str)
+
+            global _marginValueCommandInput, _cellCountCommandInput, _cellGapValueCommandInput, _cellStyleDropDownInput, _openDetailedEditorBoolInput
+            global _perimeterMargin, _cellCount, _cellGap, _cellStyle, _openDetailedEditor
+
+            _marginValueCommandInput = cmdInputs_.addValueInput(_VALUE_INPUT_ID_MARGIN, 'Perimeter Margin', _units, value_margin)
+            _perimeterMargin = _marginValueCommandInput.value
+
+            _cellCountCommandInput = cmdInputs_.addIntegerSliderCommandInput(_SLIDER_INPUT_ID_CELL_COUNT, 'Cell Count', 5, 200, False)
+            _cellCountCommandInput.value = 60
+            _cellCount = 60
+
+            _cellGapValueCommandInput = cmdInputs_.addValueInput(_VALUE_INPUT_ID_CELL_GAP, 'Cell Gap', _units, value_gap)
+            _cellGap = _cellGapValueCommandInput.value
+
+            _cellStyleDropDownInput = cmdInputs_.addDropDownCommandInput(_DROPDOWN_INPUT_ID_CELL_STYLE, 'Cell Style', adsk.core.DropDownStyles.TextListDropDownStyle)
+            _cellStyleDropDownInput.listItems.add(_CELL_STYLE_CURVED, True)
+            _cellStyleDropDownInput.listItems.add(_CELL_STYLE_STRAIGHT, False)
+            _cellStyle = 0
+
+            _openDetailedEditorBoolInput = cmdInputs_.addBoolValueInput(_BOOL_INPUT_ID_OPEN_EDITOR, 'Open Detailed Editor', True, '', False)
+            _openDetailedEditor = False
+
+            # Default button text: Generate directly without opening detailed palette
+            cmd.okButtonText = _PALETTE_GENERATE_BUTTON_TEXT
 
             # Setup event handlers
             onExecute = VoronoiCommandExecuteHandler()

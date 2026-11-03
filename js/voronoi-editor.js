@@ -329,6 +329,34 @@ $(function() {
         $valuePagePadding.val(Number(formVal.toFixed(3)));
     }
 
+    function setPropertyCellCount(val) {
+        var count = parseInt(val);
+        if (!isNaN(count) && count >= 2 && count <= 500) {
+            $valueCellCount.val(count);
+            $valueSpanCellCount.html(count);
+        }
+    }
+
+    function setPropertyCellGap(gapCm) {
+        var val;
+        switch (_units) {
+            case 'in': val = cms2inches(gapCm); break;
+            case 'ft': val = cms2ft(gapCm); break;
+            case 'mm': val = cms2mm(gapCm); break;
+            default:   val = gapCm; break;
+        }
+        $valueCellGap.val(Number(val.toFixed(3)));
+        $valueSpanCellGap.html($valueCellGap.val());
+    }
+
+    function setPropertyCellEdgeStyle(style) {
+        var styleVal = parseInt(style);
+        if (!isNaN(styleVal) && styleVal >= 0 && styleVal <= 9) {
+            $valueCellEdgeStyle.val(styleVal);
+            cellEdgeStyleChanged();
+        }
+    }
+
     // Number of iterations for Lloyd's Relaxation
     var _lloydsRelaxation = 0;
 
@@ -1441,6 +1469,39 @@ $(function() {
         _updateView = true;
     }
 
+    function stepLloydsRelaxation() {
+        if (_voronoi === null) return;
+
+        let profilePathRelax = _profilePathGap !== null ? _profilePathGap : _profilePath;
+
+        // Move the cell sites towards their cell centroids
+        for (var i = 0, l = cellSitesCount(); i < l; i++) {
+            var cell = _voronoi.cellPolygon(i);
+            if (cell == null) continue;
+
+            const [x0,y0] = cellSiteAt(i);
+
+            var centroid = constrainedCellCentroid(cell, profilePathRelax);
+            if (centroid == null) continue; // clip produced no area; leave site put
+            const [x1, y1] = centroid;
+
+            var xNew = x0 + (x1 - x0) * LLOYDS_OMEGA;
+            var yNew = y0 + (y1 - y0) * LLOYDS_OMEGA;
+
+            // Safety net: never let a site leave the profile.  If the move
+            // would exit it, keep the site at its (inside) previous spot.
+            if (profilePathRelax !== null &&
+                !profilePathRelax.contains(new paper.Point(xNew, yNew))) {
+                continue;
+            }
+
+            setCellSiteAt(i, xNew, yNew);
+        }
+
+        _voronoi.update();
+        generateVoronoi();
+    }
+
     paper.view.onFrame = function(event) {
         if (_updateView){
             _updateView = false;
@@ -1451,39 +1512,7 @@ $(function() {
                 // Get relaxation count and adjust cell cites/centers
                 if (lloydsCounter() > 0) {
                     setLloydsCounter(lloydsCounter()-1);
-
-                    // Constrain relaxation to the profile (gap path if present) so
-                    // sites distribute within the actual shape instead of drifting
-                    // out toward the rectangular Voronoi bounds.
-                    let profilePathRelax = _profilePathGap !== null ? _profilePathGap : _profilePath;
-
-                    // Move the cell sites towards their cell centroids
-                    for (var i = 0, l = cellSitesCount(); i < l; i++) {
-                        var cell = _voronoi.cellPolygon(i);
-                        if (cell == null) continue;
-
-                        const [x0,y0] = cellSiteAt(i);
-
-                        var centroid = constrainedCellCentroid(cell, profilePathRelax);
-                        if (centroid == null) continue; // clip produced no area; leave site put
-                        const [x1, y1] = centroid;
-
-                        var xNew = x0 + (x1 - x0) * LLOYDS_OMEGA;
-                        var yNew = y0 + (y1 - y0) * LLOYDS_OMEGA;
-
-                        // Safety net: never let a site leave the profile.  If the move
-                        // would exit it, keep the site at its (inside) previous spot.
-                        if (profilePathRelax !== null &&
-                            !profilePathRelax.contains(new paper.Point(xNew, yNew))) {
-                            continue;
-                        }
-
-                        setCellSiteAt(i, xNew, yNew);
-                    }
-
-                    _voronoi.update();
-                    generateVoronoi();
-                    
+                    stepLloydsRelaxation();
                     _updateView = true;
                 }
             }
@@ -1608,24 +1637,50 @@ $(function() {
             reset();
 
             if (typeof jsonData.units !== 'undefined') {
-                // NOTE: This is only used for display purposes.  All values interally should be CMs including those below.
+                // NOTE: This is only used for display purposes.  All values internally should be CMs including those below.
                 setPropertyUnits(jsonData.units);
             }
 
             if (typeof jsonData.width !== 'undefined') {
-                setPropertyPageWidth(jsonData.width);       // centimeters
+                setPropertyPageWidth(Number(jsonData.width));       // centimeters
             }
 
             if (typeof jsonData.height !== 'undefined') {
-                setPropertyPageHeight(jsonData.height);     // centimeters
+                setPropertyPageHeight(Number(jsonData.height));     // centimeters
             }
 
             if (typeof jsonData.profile !== 'undefined') {
                 setPropertyProfile(jsonData.profile);
             }
 
+            if (typeof jsonData.margin !== 'undefined') {
+                setPropertyPagePadding(Number(jsonData.margin));   // centimeters
+            }
+
+            if (typeof jsonData.cellCount !== 'undefined') {
+                setPropertyCellCount(Number(jsonData.cellCount));
+            }
+
+            if (typeof jsonData.cellGap !== 'undefined') {
+                setPropertyCellGap(Number(jsonData.cellGap));       // centimeters
+            }
+
+            if (typeof jsonData.cellStyle !== 'undefined') {
+                setPropertyCellEdgeStyle(Number(jsonData.cellStyle));
+            }
+
             // Now update the diagram
-            forceUpdate(); 
+            forceUpdate();
+
+            if (jsonData.quickGenerate) {
+                while (lloydsCounter() > 0) {
+                    setLloydsCounter(lloydsCounter() - 1);
+                    stepLloydsRelaxation();
+                }
+                draw();
+                sendEventPublishToFusion();
+                return;
+            }
         }
         else {
             console.log("Failed to parse json: " + jsonStr);

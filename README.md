@@ -150,12 +150,13 @@ git clone https://github.com/hanskellner/Fusion360Voronoi.git Voronoi
 4. In the initial dialog:
    - Select a target: an existing sketch, a sketch profile, a planar body face, or a construction plane.
    - Adjust the **Width** and **Height** (or click **Use Profile Size** if you selected a face or profile).
-   - Click **Voronoi Editor**.
+   - Set basic settings: **Perimeter Margin** (edge offset), **Cell Count**, **Cell Gap**, and **Cell Style**.
+   - **Quick Generate (Default)**: Leave **Open Detailed Editor** unchecked and click **Generate** (<kbd>Enter</kbd>). The Voronoi pattern is created directly on your selected surface or plane—no extra clicks needed!
+   - **Detailed Tuning (Optional)**: Check **Open Detailed Editor** and click **Voronoi Editor** to open the interactive palette for fine-grained control, relaxation sliders, symbols, and vertex editing.
 
    ![Voronoi Dialog](./images/VoronoiDialog.png)
 
-5. The interactive editor palette opens. Adjust cell count, gap, curvature, or style.
-6. Click **Publish** on the top toolbar to insert the geometry directly into your Fusion sketch.
+5. If using the detailed palette, adjust settings and click **Publish** on the top toolbar to insert the geometry into Fusion.
 
    ![Voronoi Editor](./images/VoronoiSketchGenerator.png)
 
@@ -172,6 +173,11 @@ git clone https://github.com/hanskellner/Fusion360Voronoi.git Voronoi
 | **Width / Height** | Bounding box dimensions for pattern generation, formatted in active document units (e.g. `in`, `mm`, `cm`). |
 | **Profile Width / Height** | Read-only bounding dimensions calculated from the selected face or profile outline. |
 | **Use Profile Size** | Copies the sampled profile width and height into the Voronoi dimensions automatically. |
+| **Perimeter Margin** | Inset padding distance from the boundary or face outline (in document units). Prevents cells from bleeding directly to the physical edge. Default: `2.0 mm` (`0.1 in`). |
+| **Cell Count** | Number of Voronoi seed points (range: 5 to 200, default: `60`). |
+| **Cell Gap** | Spacing between adjacent cells (in document units, default: `1.0 mm` / `0.05 in`). |
+| **Cell Style** | Basic rendering style: **Curved** (default) or **Straight**. |
+| **Open Detailed Editor** | Checkbox (default: **unchecked**). When unchecked, clicking **Generate** runs quick one-click generation. When checked, clicking **Voronoi Editor** opens the interactive visual palette. |
 
 ### Voronoi Editor Palette Options
 
