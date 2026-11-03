@@ -80,9 +80,20 @@ You can test the generation engine, customize patterns, and download vector SVG 
 
 ### Windows Installation
 
+#### Option A: One-Click Automated Installer (Recommended)
+You can run the included installer script, which automatically detects your Fusion Add-Ins folder and installs the add-in under the required `Voronoi` folder name:
+
+- **Via File Explorer**: Simply double-click **`install.bat`**.
+- **Via PowerShell**:
+  ```powershell
+  .\install.ps1
+  ```
+  *(Optional switches: `.\install.ps1 -Copy` for file copy, `.\install.ps1 -Link` for live junction, or `.\install.ps1 -Uninstall` to remove).*
+
+#### Option B: Manual Installation
 1. Download the repository ZIP file from GitHub (via **Code** > **Download ZIP**).
 2. Extract the archive and rename the resulting folder to **`Voronoi`**.
-3. Open Windows File Explorer and navigate to the Fusion AddIns directory (copy and paste this path into the address bar):
+3. Open Windows File Explorer and navigate to the Fusion AddIns directory (paste into the address bar):
    ```text
    %APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns
    ```
