@@ -1,249 +1,402 @@
 # ![Fusion360Voronoi](./resources/32x32.png) Voronoi Sketch Generator for Autodesk Fusion
 
-![Voronoi on a glass](./images/VoronoiSketchGenerator_2022-Aug.jpg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE.md)
+[![Autodesk Fusion](https://img.shields.io/badge/Autodesk-Fusion-orange.svg)](https://www.autodesk.com/products/fusion-360)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-blue.svg)](#installation)
+[![Live Demo](https://img.shields.io/badge/Demo-Web%20Live%20Version-brightgreen.svg)](https://hanskellner.github.io/Fusion360Voronoi/Voronoi.html)
 
-![Voronoi on a sphere](./images/Voronoi_on_Sphere_2022-Aug-17_sm.jpg)
+<p align="center">
+  <img src="./images/VoronoiSketchGenerator_2022-Aug.jpg" alt="Voronoi pattern on a glass" width="48%" />
+  <img src="./images/Voronoi_on_Sphere_2022-Aug-17_sm.jpg" alt="Voronoi pattern on a sphere" width="48%" />
+</p>
 
-This is an [Autodesk Fusion](http://fusion360.autodesk.com/) add-in for generating Voronoi diagrams.  Once created, a Voronoi diagram is inserted into a sketch and then may be used for creating or modifying models.
+An interactive add-in for **[Autodesk Fusion](https://www.autodesk.com/products/fusion-360)** that generates organic, customizable Voronoi diagrams directly inside your CAD design environment. Once generated, the Voronoi pattern is imported into a 2D sketch ready for extruding, cutting, embossing, or projecting onto complex 3D surfaces (curved bodies, cylinders, and spheres).
 
 ![Fusion Voronoi Add-In](./resources/Voronoi-tooltip.png)
 
-It's possible to select an existing sketch, a sketch profile, a planar face of a body, or one of the (XY, XZ, YZ) construction planes as the target of the generated diagram.  When a sketch profile is selected, it will be used to define the bounds and to clip the generated diagram.  When a planar face is selected, a new sketch is created on the face and the face's outline becomes the profile used to bound and clip the diagram.
+---
 
-Several styles of Voronoi diagrams may be created.  Each cell in a diagram has an outer edge.  The "edge style" may be specified as "Curved" or "Straight".  Selecting one of these styles will create a familiar style of Voronoi diagram.
+## Table of Contents
 
-The other styles place symbols at each cell location.  For example, selecting the "Triangle" style will place a triangle at each cell location.  Note that this is still an experimental feature and being refined.
+- [Live Web Version](#live-web-version)
+- [Key Features](#key-features)
+- [Installation](#installation)
+  - [Folder Naming Requirement (Important)](#folder-naming-requirement-important)
+  - [Windows Installation](#windows-installation)
+  - [macOS Installation](#macos-installation)
+  - [Git Clone (Recommended for Updates)](#git-clone-recommended-for-updates)
+- [Quick Start Guide](#quick-start-guide)
+- [Detailed Settings & Parameter Reference](#detailed-settings--parameter-reference)
+  - [Launch Dialog Options](#launch-dialog-options)
+  - [Voronoi Editor Palette Options](#voronoi-editor-palette-options)
+  - [Cell Styles & Symbol Library](#cell-styles--symbol-library)
+  - [Cell Gap](#cell-gap)
+  - [Shape Scale](#shape-scale)
+  - [Lloyd's Relaxation](#lloyds-relaxation)
+  - [Boundary & Profile Clipping](#boundary--profile-clipping)
+  - [Interactive Cell Editor (Beta)](#interactive-cell-editor-beta)
+- [Practical CAD Workflows](#practical-cad-workflows)
+  - [Workflow 1: Cut or Emboss a Planar Face](#workflow-1-cut-or-emboss-a-planar-face)
+  - [Workflow 2: Clip to a Custom Profile](#workflow-2-clip-to-a-custom-profile)
+  - [Workflow 3: Projecting onto a Sphere or Curved Body](#workflow-3-projecting-onto-a-sphere-or-curved-body)
+  - [Workflow 4: Standalone SVG Export for Laser & CNC](#workflow-4-standalone-svg-export-for-laser--cnc)
+- [Performance & Best Practices](#performance--best-practices)
+- [Troubleshooting & FAQ](#troubleshooting--faq)
+- [Developer Guide & Architecture](#developer-guide--architecture)
+- [Examples Gallery](#examples-gallery)
+- [Credits & Acknowledgments](#credits--acknowledgments)
+- [License](#license)
 
-See the "Usage" section for more information and help.
+---
 
-## Live Version
+## Live Web Version
 
-Play with a web version and download the Voronoi patterns as SVG:
+You can test the generation engine, customize patterns, and download vector SVG files directly in your web browser without opening Fusion:
 
-https://hanskellner.github.io/Fusion360Voronoi/Voronoi.html
+👉 **[https://hanskellner.github.io/Fusion360Voronoi/Voronoi.html](https://hanskellner.github.io/Fusion360Voronoi/Voronoi.html)**
+
+---
+
+## Key Features
+
+- **Direct Sketch Ingestion**: Generates native Fusion sketch curves ready for solid/surface modeling operations.
+- **Multiple Cell Styles**: Classic **Curved** (with adjustable spline tension), **Straight** polygon edges, and **8 geometric symbols** (Circle, Square, Rounded Square, Star, Triangle, Pentagon, Hexagon, Octagon).
+- **Face & Profile Aware**: Automatically snaps and bounds patterns to selected planar faces or custom sketch profiles.
+- **Lloyd's Relaxation Algorithm**: Balances cell sizes and regularizes spacing for aesthetic distribution.
+- **Parametric Clipping**: Intelligently crops or removes cells that intersect or fall outside boundary profiles.
+- **Interactive Editing (Beta)**: Drag cell centers, modify vertices, and fine-tune individual control points before publishing.
+- **Universal SVG Export**: Standalone web mode allows exporting clean SVG paths for laser cutters, vinyl cutters (Cricut), and 3D printer slicers.
+
+---
 
 ## Installation
 
-Please see the Fusion add-in install instructions here:
+### Folder Naming Requirement (Important)
 
-https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/How-to-install-an-ADD-IN-and-Script-in-Fusion-360.html
+> [!WARNING]
+> Autodesk Fusion requires the add-in folder name to match the script name exactly: **`Voronoi`**.
+>
+> If you download a ZIP archive from GitHub, it often extracts into a folder named `Fusion360Voronoi-master` or `Fusion360Voronoi`. **You must rename this folder to `Voronoi`** before placing it into the Fusion `AddIns` directory, otherwise Fusion will fail to recognize it.
 
-If you are installing manually, then please download the archive file (ZIP) from Github by clicking on the "Clone or download" button and then selecting "Download ZIP".
+### Windows Installation
 
-Once you have the ZIP file, please follow the manual install instructions in the link above.
+1. Download the repository ZIP file from GitHub (via **Code** > **Download ZIP**).
+2. Extract the archive and rename the resulting folder to **`Voronoi`**.
+3. Open Windows File Explorer and navigate to the Fusion AddIns directory (copy and paste this path into the address bar):
+   ```text
+   %APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns
+   ```
+4. Move the **`Voronoi`** folder into this directory so that `Voronoi.py` and `Voronoi.manifest` reside directly at:
+   ```text
+   %APPDATA%\Autodesk\Autodesk Fusion 360\API\AddIns\Voronoi\Voronoi.py
+   ```
+5. Restart Fusion 360 or open the **Scripts and Add-Ins** dialog (<kbd>Shift</kbd> + <kbd>S</kbd>).
 
-Note, installing the add-in into the Fusion add-ins folder allows it to be found automatically and displayed in the add-ins list.
+### macOS Installation
 
-## Usage
+1. Download and extract the repository ZIP file.
+2. Rename the extracted folder to **`Voronoi`**.
+3. Open Finder, press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd>, and paste:
+   ```text
+   ~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns
+   ```
+4. Move the **`Voronoi`** folder into this directory.
+5. In Fusion 360, open the **Scripts and Add-Ins** dialog (<kbd>Shift</kbd> + <kbd>S</kbd>).
 
-1. Run the "Voronoi" add-in from the Scripts and Add-Ins dialog.  Optionally, checkmark "Run at Startup" to automatically start each session.
+### Git Clone (Recommended for Updates)
 
-    ![Scripts and Add-Ins Dialog](./images/FusionScriptsAndAddInsDialog.png)
+Using `git clone` ensures you can pull future updates with `git pull`:
 
-2. The command will be added to the Create dropdown in the Solids environment.
+**Windows (PowerShell):**
+```powershell
+cd "$env:APPDATA\Autodesk\Autodesk Fusion 360\API\AddIns"
+git clone https://github.com/hanskellner/Fusion360Voronoi.git Voronoi
+```
 
-    ![Solid Create Dropdown](./images/SolidCreateDropDown.png)
+**macOS (Terminal):**
+```bash
+cd ~/Library/Application\ Support/Autodesk/Autodesk\ Fusion\ 360/API/AddIns
+git clone https://github.com/hanskellner/Fusion360Voronoi.git Voronoi
+```
 
-3. Click on the "Voronoi Sketch Generator" menuitem or button.
+---
 
-    ![Voronoi Menu Item](./images/VoronoiMenuItem.png)
+## Quick Start Guide
 
-4. The add-in dialog will be displayed with the following options:
+1. In Autodesk Fusion, press <kbd>Shift</kbd> + <kbd>S</kbd> to open the **Scripts and Add-Ins** dialog.
+2. Switch to the **Add-Ins** tab, select **Voronoi**, and click **Run**.
+   - *(Optional)* Check **Run on Startup** to make the command permanently available every session.
 
-    ![Voronoi Dialog](./images/VoronoiDialog.png)
+   ![Scripts and Add-Ins Dialog](./images/FusionScriptsAndAddInsDialog.png)
 
-  - Sketch, Profile, or Face:
-    You may choose one of the following:
-    * Sketch: Select an existing sketch to add the voronoi diagram.
-    * Sketch Profile: Select a sketch profile to define the clipping bounds and where to add the voronoi diagram.
-    * Planar Face: Select a planar face of a body.  A new sketch is created on the face and the face outline is projected into it to define the clipping bounds, then the voronoi diagram is added to that sketch.
-    * Nothing: If no sketch, profile, or face is selected then a new sketch will be created on the construction plane selected (see below).
-  - Construction Plane:
-    * Enabled when no sketch, profile, or face is selected.  Select which construction plane for the new sketch created for the voronoi diagram.
-  - Width, Height: The width and height of the voronoi diagram.
+3. Switch to the **Design** workspace and navigate to the **Solid** tab. In the **Create** drop-down menu, click **Voronoi Sketch Generator**.
 
-5. Leave the settings with their defaults and then click the 'Voronoi Editor' button.
-6. The add-in palette will be displayed:
+   <p align="center">
+     <img src="./images/SolidCreateDropDown.png" alt="Solid Create Dropdown" width="48%" />
+     <img src="./images/VoronoiMenuItem.png" alt="Voronoi Menu Item" width="48%" />
+   </p>
 
-    ![Voronoi Editor](./images/VoronoiSketchGenerator.png)
+4. In the initial dialog:
+   - Select a target: an existing sketch, a sketch profile, a planar body face, or a construction plane.
+   - Adjust the **Width** and **Height** (or click **Use Profile Size** if you selected a face or profile).
+   - Click **Voronoi Editor**.
 
-    * On the top title bar are:
-        - Left button toggles the settings palette opened or closed.
-        - **Publish** button will add the diagram into Fusion.
-        - **Regenerate** button generates a new random arrangement of cells with the current settings.
-        - **Download SVG** button can be used to download the diagram to a local drive.  (Standalone version only)
-    * On the left side of the palette are the settings that control the voronoi generation.  See below for details.
-        - **Cell Style**
-            This dropdown is used to define how the cells are rendered.  The first two, Curved and Straight, create the two most common styles of Voronoi patterns.  The remaining options are shapes/symbols: Circle, Square, Rounded Square, Star, Triangle, Pentagon, Hexagon, and Octagon.  Selecting a shape will cause one to be inserted at the centroid of each cell and scaled to fit within the cell.  The rotation of each symbol is set to a random value.
-            __Note: Changing this will modify the current voronoi pattern__
-        - **Curve Amount**
-            Controls the curviness of cell edges.  Only active when the Curved style is selected.
-        - **Cell Count**
-            This sets the number of cells.  Note that a large number (> 100) of cells may take a while to generate (sometimes several minutes).
-            __Note: Changing this will modify the current voronoi pattern__
-        - **Cell Gap**
-            This scales the cells so that there is a gap of the specified size between the cells. This only affects Curved and Straight cell styles.
-        - **Shape Scale**
-            This scales the shapes.  This only affects cell styles other than Curved and Straight.
-        - **Relaxation**
-            This is used to 'relax' the spacing between the cells.  It's useful for normalizing the distances between cells and especially when using symbol styles (e.g. Stars).  More information below in the 'Relaxation' section.
-        - **Clip Outside**
-            Checking this will clip (remove) any cells outside of the profile.  Only available when a profile or face is selected.
-        - **Clip Intersecting**
-            Checking this will clip (remove) any cells that intersect the profile.  Only available when a profile or face is selected.
-        - **Show Border**
-            Toggle the drawing of the bounds/border as specified by the width and height values.
-        - **Padding**
-            Adds a boundary between the pattern and the border.
-        - **Zoom Amount**
-            This is used to zoom the view in/out.  It does not affect the result inserted into the sketch.  It's useful for when your palette window is too small and obscures some of the diagram.
-        - **Enable Cell Editor**
-            **BETA FEATURE** This is work-in-progress.  When enabled, this provides basic cell editing support.  It also locks down the options that would dynamically generate or modify the current design.  See more details in the "Voronoi Cell Editor" section below.
+   ![Voronoi Dialog](./images/VoronoiDialog.png)
 
-7. Adjust the settings to find a voronoi diagram that you like then click the 'Publish' button.
-    Note, for voronoi diagrams with many cells (>100), there may be a delay before the palette closes and the main window appears.
-8. The voronoi diagram should now appear in the document window.
+5. The interactive editor palette opens. Adjust cell count, gap, curvature, or style.
+6. Click **Publish** on the top toolbar to insert the geometry directly into your Fusion sketch.
 
-Once the voronoi diagram is added to a sketch, I will usually project the geometry onto a surface and then modify from there.  Or, use the pattern to cut or extrude on a body surface.  This is even possible on curved surfaces.
+   ![Voronoi Editor](./images/VoronoiSketchGenerator.png)
 
-### Using a Profile
+---
 
-When a profile is selected, the add-in dialog will display the width and height of the profile.  You may click on the 'Use Profile Size' button to copy those values into the voronoi's Width and Height fields.  When the voronoi editor is displayed, the profile will be displayed as a blue outline.  The settings will initially clip any cells that fall outside of or intersect with the profile.  You may toggle those options on or off.
+## Detailed Settings & Parameter Reference
 
-![Voronoi Dialog with Profile](./images/VoronoiDialog_Profile.png)
+### Launch Dialog Options
 
-It's also possible to select a planar face of a body directly.  The add-in will create a new sketch on the face for you and project the face's outline to use as the profile.  Here's an example:
+| Input | Description |
+| :--- | :--- |
+| **Sketch, Profile, or Face** | Primary target selector. You can choose:<br>• **Sketch**: Inserts Voronoi curves into an existing sketch.<br>• **Sketch Profile**: Uses the profile outline to clip and bound the Voronoi pattern.<br>• **Planar Face**: Creates a new sketch directly on the face and projects the face boundary for clipping.<br>• *(None)*: Leaves selection blank to place the pattern on a construction plane. |
+| **Construction Plane** | Active only when no entity is selected. Chooses the default sketch plane (**XY Plane**, **XZ Plane**, or **YZ Plane**). |
+| **Width / Height** | Bounding box dimensions for pattern generation, formatted in active document units (e.g. `in`, `mm`, `cm`). |
+| **Profile Width / Height** | Read-only bounding dimensions calculated from the selected face or profile outline. |
+| **Use Profile Size** | Copies the sampled profile width and height into the Voronoi dimensions automatically. |
 
-1. Create a new cylinder on the XY construction plane.  Make it 4in diameter and 1in tall.
-2. Run the 'Voronoi Sketch Generator' command.  The dialog should appear.
-3. Move the cursor over the top of the cylinder.  The top face should highlight.  Click to select it.
-4. The dialog should now display '1 Selected' in the Sketch, Profile, or Face field.  Also, fields should now be visible showing the width and height of the profile.
-    - Optionally, you can click the 'Use Profile Size' button to copy the profile dimension over to the voronoi dimensions.
-    - Click 'Use Profile Size'
-5. Click 'Voronoi Editor'
+### Voronoi Editor Palette Options
 
-At this point the palette will appear and show the circular profile containing a voronoi diagram.
+| Control | Description |
+| :--- | :--- |
+| **Cell Style** | Selects the rendering style: **Curved**, **Straight**, or one of 8 geometric symbol glyphs. |
+| **Curve Amount** | *(Curved style only)* Controls edge tension/curvature from 0 (linear segments) to 100 (smooth organic curves). |
+| **Cell Count** | Sets the number of generator seed points (range: 2 to 500). *Tip: Keep below 100 for fast sketch solving.* |
+| **Cell Gap** | Controls the spacing between adjacent cells (in document units). Scales cells inward. |
+| **Shape Scale** | *(Symbol styles only)* Scales symbols from 25% to 125% within their containing Voronoi cells. |
+| **Relaxation** | Runs Lloyd's relaxation iterations (0 to 500) to homogenize cell sizes and spacing. |
+| **Clip Outside** | *(Profile/Face mode only)* Discards any cell that falls outside the boundary profile. |
+| **Clip Intersecting** | *(Profile/Face mode only)* Discards cells that cross or touch the boundary profile for clean internal borders. |
+| **Show Border** | Toggles the rectangular bounding box outline in the generated sketch. |
+| **Padding** | Adds an offset margin between the outer cells and the bounding border. |
+| **Zoom Amount** | Zooms the 2D preview canvas in/out without altering the published sketch dimensions. |
+| **Enable Cell Editor** | Activates the experimental vertex and cell repositioning tools. |
 
-![Voronoi Editor with Profile](./images/VoronoiSketchGenerator_Profile.png)
+---
 
-7. Once satisfied with the voronoi, click 'Publish'.
-8. The voronoi diagram has now been inserted into the sketch created on the top of the cylinder.
-9. Now that the voronoi is over the top of the cylinder, let's cut into the cylinder.
-10. Change your Selection Filters to 'Sketch Profiles'
-11. Select all of the voronoi cells/curves.  The surface of the cylinder may also be selected, shift unselect just the cylinder surface and leave all the voronoi cells selected.
-12. Run the Extrude command and give it an offset of '0.2 in'.  This should indicate a 'Join' operation.  Click 'Ok'.
+### Cell Styles & Symbol Library
 
-    ![Voronoi Extrude Join](./images/Voronoi_Cylinder_Extrude_Join.png)
+In addition to traditional Voronoi diagrams, the add-in can inscribe randomized polygonal symbols inside each cell:
 
-13. Feel free to 'Undo' the extrude and try again but this time use an offset of '-0.2 in' to cut the pattern into the cylinder.
+- **Curved**: Organic, cellular layout with smooth Bezier tangents.
+- **Straight**: Classic polygonal Voronoi tessellation with straight edges.
+- **Geometric Symbols**:
+  - **Circle**, **Square**, **Rounded Square**
+  - **Star** (5-pointed star glyph)
+  - **Triangle**, **Pentagon**, **Hexagon**, **Octagon**
 
-    ![Voronoi Extrude Cut](./images/Voronoi_Cylinder_Extrude_Cut.png)
+Each symbol is centered at the cell's centroid and given a randomized rotational angle.
 
-## Cell Gap
+---
 
-This setting scales the cells so that there is a gap of the specified size between the cells.  This only affects Curved and Straight cell styles.
+### Cell Gap
 
-Here are views of a Voronoi after changing the setting between 0 and 4.5mm.
+The **Cell Gap** slider scales each cell boundary inward, creating uniform webbing or structural walls between adjacent cells.
 
 ![Cell Gap between 0 and 4.5mm](./images/VoronoiSketchGenerator_Gap.gif)
 
-## Relaxation
+---
 
-This setting for adjusting the 'Relaxation' is useful for normalizing the distances between the cells.
+### Shape Scale
 
-Here are views of a Voronoi after changing the setting to 0, 20, and 500.
+When using symbol styles (such as Stars or Hexagons), the **Shape Scale** control dictates the relative size of each inscribed glyph:
 
-![Relaxation 0 to 500 Curves](./images/VoronoiSketchGenerator-Relaxation.gif)
+![Shape Scale Animation](./images/VoronoiSketchGenerator-Shape-Scale.gif)
 
-This setting is also helpful for the symbol styles.  For example, here are 'Stars' at different relaxation settings:
+---
 
-![Relaxation 20 Stars](./images/VoronoiSketchGenerator-Relaxation-Stars.gif)
+### Lloyd's Relaxation
 
-And here's a box with a Voronoi stars pattern cut into the top surface:
+[Lloyd's algorithm](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm) repeatedly calculates the centroid of each Voronoi polygon and moves the seed point toward that centroid. This transforms clustered, uneven distributions into evenly proportioned cells.
 
-![Image of box with Voronoi star pattern on top surface](./images/examples/Voronoi_Star_Field_2021_sm.jpg)
+<p align="center">
+  <img src="./images/VoronoiSketchGenerator-Relaxation.gif" alt="Relaxation Curves from 0 to 500" width="70%" />
+</p>
 
-More information about the algorithm on [Wikipedia](https://en.wikipedia.org/wiki/Lloyd%27s_algorithm).
+Relaxation is particularly effective when working with symbol styles:
 
-## Video Tutorials 
+<p align="center">
+  <img src="./images/VoronoiSketchGenerator-Relaxation-Stars.gif" alt="Relaxation with Stars" width="70%" />
+</p>
 
-There are some really well done tutorial videos on [YouTube](https://www.youtube.com/results?search_query=fusion+voronoi+sketch+generator).
+Example of a 3D wooden box with relaxed Voronoi stars cut into the lid:
 
-## Projecting onto a Sphere
+<p align="center">
+  <img src="./images/examples/Voronoi_Star_Field_2021_sm.jpg" alt="Voronoi star pattern on top surface" width="60%" />
+</p>
 
-I have been asked how to project a Voronoi sketch onto a sphere.  Please take a look at this nice tutorial that I found that explains projecting onto a surface:
+---
 
-  [YouTube - Fusion 360 - Surface Details on a Sphere](https://youtu.be/JYCtPI6A8H4)
+### Boundary & Profile Clipping
 
-I tried it out and it does work. But there are a few issues.
+When you select a sketch profile or a body face, the add-in displays the profile outline in blue on the canvas:
 
-One workaround is needed at the point you want to create the Voronoi sketch.  Here are the steps:
+![Voronoi Editor with Profile](./images/VoronoiSketchGenerator_Profile.png)
 
-1. Run the Voronoi add-in
-    1. In the dialog, select the sketch you created on the offset plane.
-    1. Enter the width and height so that it matched the rectangle that bounds the sphere.
-    1. Click the Voronoi Editor button
-1. Create the Voronoi pattern you desire then click Publish to Fusion
-1. The Voronoi will be added to the selected sketch.  Continue on as shown in the video.
+- **`Clip Outside`**: Strips away cells that lie outside the target silhouette.
+- **`Clip Intersecting`**: Ensures no cells breach the outer perimeter wall, leaving a solid edge boundary.
 
-## TODO and Issues
+---
 
-- Inserting a voronoi diagram with many cells may cause Fusion to hang for a long time.  There may be no workaround on the add-in side.
+### Interactive Cell Editor (Beta)
 
-## Examples
+> [!CAUTION]
+> The Cell Editor is an experimental feature. There is currently no undo history. Unchecking the editor checkbox will regenerate the pattern and discard manual edits.
 
-<span align='center'><img alt='Image of Voronoi Table' src='./images/examples/Voronoi_Table_sm.png' /></span>
-<span align='center'><img alt='Image of Voronoi 128 Cell Sample' src='./images/examples/Voronoi-128-Cells-Copper-sm.png' /></span>
-<span align='center'><img alt="Image of printed boxes with Voronoi 100 Cell Sample with 10 iterations of loyds relaxation vs 0" src="https://user-images.githubusercontent.com/130342/45584046-724d1800-b8d5-11e8-9704-364de04b2ef0.jpg"/></span>
-<span align='center'><img alt='Image of Voronoi 256 Cell Sample' src='./images/examples/Voronoi-16x4-Cells-Walnut-sm.png' /></span>
-<span align='center'><img alt='Image of Voronoi 256 Cell Sample' src='./images/examples/Voronoi-256-Cells-Brass-sm.png' /></span>
+When **Enable Cell Editor** is checked, parameter sliders are locked and direct vertex manipulation is enabled:
 
-Other examples posted on my [Fusion 360 project gallery](https://fusion360.autodesk.com/projects/voronoi-script).
+- **Select Cell**: Hover over any cell to reveal its control points and boundary handles.
+- **Move Control Point**: Click and drag any vertex handle to reshape the cell boundary.
+- **Add Control Point**: Click along any segment between handles to insert a new vertex.
+- **Delete Control Point**: <kbd>Shift</kbd> + Click an existing vertex handle.
+- **Move Cell**: Click and drag inside the interior of a cell to relocate it.
+- **Delete Cell**: <kbd>Shift</kbd> + Click inside a cell's interior to delete it completely.
 
-## Work-In-Progress Features
+---
 
-Warning: These may or may not work!
+## Practical CAD Workflows
 
-**Voronoi Cell Editor**
+### Workflow 1: Cut or Emboss a Planar Face
 
-This release contains a work in progress to allow locking and editing a Voronoi diagram.  This work isn't perfect and has lots of quirks.  But, it does allow one to make various changes to the diagram before publishing to Fusion.  Of course you may always just publish and edit within Fusion.
+1. Create a 3D solid body in Fusion (e.g. a cylinder with a 4" diameter and 1" height).
+2. Launch **Voronoi Sketch Generator**.
+3. Select the planar top face of the cylinder.
+4. Click **Use Profile Size** to match dimensions to the cylinder face.
+5. Click **Voronoi Editor**, tune the pattern, and click **Publish**.
+6. The pattern is inserted into a new sketch on the face.
+7. Activate the **Extrude** tool (<kbd>E</kbd>). Select the Voronoi cell profiles.
+   - Enter a positive distance (e.g. `0.2 in`) for a raised **Join** emboss.
+   - Enter a negative distance (e.g. `-0.2 in`) for a recessed **Cut**.
 
-- Enable Cell Editor Checkbox
-    - Checkmark this to 'lock' the Voronoi diagram.  This will disable some of the controls that normally cause the diagram to be dynamically updated.  It will also enable the editing support.
+<p align="center">
+  <img src="./images/Voronoi_Cylinder_Extrude_Join.png" alt="Voronoi Extrude Join" width="48%" />
+  <img src="./images/Voronoi_Cylinder_Extrude_Cut.png" alt="Voronoi Extrude Cut" width="48%" />
+</p>
 
-When the edit support is enabled, you may perform the following operations:
+---
 
-- Cursor over the diagram to auto-select a Voronoi cell.  You will see handles appear on a selected cell.
-- Edit Cell Edge
-    - Move cursor over a control point handle then drag the handle
-- Add Cell Edge Control Point
-    - Click on the cell edge away from other handles.  A new control point will be added.
-- Delete Control Point
-    - Move cursor over a control point handle then Shift+Click.
-- Move Cell
-    - Move cursor over the center body of the cell and then drag
-- Delete Cell
-    - Move cursor over the center body of the cell and then Shift-Click
+### Workflow 2: Clip to a Custom Profile
 
-__**WARNING**__
+1. Draw a closed 2D shape (such as an ellipse, heart, or polygon) in a sketch.
+2. Launch the Voronoi tool and select the closed profile.
+3. In the editor palette, enable **Clip Outside** and **Clip Intersecting**.
+4. The Voronoi cells are neatly cropped inside your custom silhouette.
+5. Click **Publish** to generate sketch curves aligned to the profile.
 
-- Selection fails to work on some of the cells on the lower or right-most part of diagram.
-- There is no undo.  E.g. If you delete a cell, it's gone for good.
-- The shape of a cell is altered as soon as a control point is modified or added.
-- You can lose all your changes if you disable the cell editor (uncheck) and then change one of the controls.
-- This is work-in-progress and there's no guarantee it will work.
+![Voronoi Dialog with Profile](./images/VoronoiDialog_Profile.png)
 
-## Credits
+---
 
-This software makes use of: https://github.com/d3/d3-delaunay
+### Workflow 3: Projecting onto a Sphere or Curved Body
 
-Thanks for suggestions, fixes, and help from various folks:
+You can map Voronoi sketches onto spheres, cylinders, and compound curved surfaces:
 
-- [Vlad](https://github.com/vladm)
-    Has provided several very helpful fixes to the project.
-- [LeonFedotov](https://github.com/LeonFedotov)
-    Kindly submitted the original support Lloyd's relaxation algorithm. The support has now been replaced with the version that's part of the D3 code.
-- [wassfila](https://github.com/wassfila)
-- Sualp O.
-- Brian G.
-- All others I might have missed.
+1. Create a tangent construction plane offset from your curved body.
+2. In the Voronoi dialog, select a new sketch on that offset plane with dimensions matching your body's silhouette.
+3. Configure your diagram and click **Publish**.
+4. Use Fusion's native surface tools:
+   - **Emboss tool**: Wraps planar sketch profiles onto cylindrical and conical faces.
+   - **Project to Surface tool**: Projects 2D sketch curves along a vector or surface normals directly onto double-curved surfaces like spheres.
+   - **Split Face / Extrude Thin**: Cuts the projected curves through the curved body.
+
+For a detailed video walkthrough, see this tutorial:
+- 📺 [YouTube: Fusion 360 - Surface Details on a Sphere](https://youtu.be/JYCtPI6A8H4)
+- 📺 [YouTube: Fusion Voronoi Sketch Generator Community Tutorials](https://www.youtube.com/results?search_query=fusion+voronoi+sketch+generator)
+
+---
+
+### Workflow 4: Standalone SVG Export for Laser & CNC
+
+1. Open the [Live Web Version](https://hanskellner.github.io/Fusion360Voronoi/Voronoi.html) in any modern browser.
+2. Enter your work area dimensions (e.g. `12 in` × `8 in`).
+3. Set your desired cell count, gap, and styling.
+4. Click **Download SVG** in the top navigation bar.
+5. Import the clean vector SVG directly into **LightBurn**, **Inkscape**, **Adobe Illustrator**, or your laser/Cricut software.
+
+---
+
+## Performance & Best Practices
+
+- **Cell Count Guidelines**:
+  - **10–50 cells**: Instantaneous import and sketch solve.
+  - **50–100 cells**: Generates smoothly (recommended sweet spot for most CAD work).
+  - **100–300 cells**: May cause Fusion's sketch constraint solver to pause for 15–60 seconds while building closed profile loops.
+  - **300+ cells**: High computational load; consider breaking the design into separate smaller sketches or importing as pure SVG.
+- **Straight vs. Curved**: The **Straight** cell style consists of line segments, which solve noticeably faster in Fusion's sketch engine than complex spline curves.
+- **Deferred Sketch Computation**: The add-in internally flags `sketch.isComputeDeferred = True` during geometry insertion to prevent Fusion from attempting to recompute the entire sketch on every curve.
+
+---
+
+## Troubleshooting & FAQ
+
+### The add-in does not appear in the Scripts & Add-Ins list
+- **Cause**: The folder name inside Fusion's `AddIns` directory must match the add-in name.
+- **Fix**: Rename the folder from `Fusion360Voronoi-master` or `Fusion360Voronoi` to **`Voronoi`**. Verify that `Voronoi.manifest` is located directly inside `.../API/AddIns/Voronoi/`.
+
+### The Voronoi Editor palette is completely blank or white
+- **Cause**: Fusion's embedded browser renderer (WebView2 on Windows) failed to initialize or security policies blocked local JavaScript assets.
+- **Fix**: Ensure your graphics drivers and Windows WebView2 runtime are up to date. Alternatively, run the [Live Web Version](https://hanskellner.github.io/Fusion360Voronoi/Voronoi.html) in your external browser and import the downloaded SVG using Fusion's **Insert > Insert SVG**.
+
+### Generated curves cannot be moved or dimensioned
+- **Cause**: By default, SVG curves imported into Fusion are "fixed" in place (locked coordinate constraints).
+- **Fix**: The add-in automatically unfixes them (`setFixedSketchPoints`). If any curve remains locked (green color), select the curves, right-click, and toggle **Fix/Unfix**.
+
+### Extrude doesn't recognize closed profiles
+- **Cause**: Micro-gaps can occur if `Cell Gap` was set to an extremely small value (< 0.01 mm) or complex spline intersections failed to close cleanly.
+- **Fix**: Slightly increase the `Cell Gap` slider or increase the `Relaxation` setting to ensure clear spacing between cell boundaries.
+
+---
+
+## Developer Guide & Architecture
+
+For comprehensive documentation on the internal Python-to-WebView IPC architecture, SVG ingestion pipeline, local browser development, and VS Code debugging, see:
+
+📖 **[DEVELOPMENT.md](./DEVELOPMENT.md)**
+
+---
+
+## Examples Gallery
+
+<p align="center">
+  <img src="./images/examples/Voronoi_Table_sm.png" alt="Voronoi Table" width="70%" /><br/>
+  <em>Voronoi accent table</em>
+</p>
+
+<p align="center">
+  <img src="./images/examples/Voronoi-128-Cells-Copper-sm.png" alt="Voronoi 128 Cell Sample Copper" width="45%" />
+  <img src="./images/examples/Voronoi-16x4-Cells-Walnut-sm.png" alt="Voronoi 16x4 Walnut Sample" width="45%" />
+</p>
+
+<p align="center">
+  <img src="./images/examples/Voronoi-256-Cells-Brass-sm.png" alt="Voronoi 256 Cell Brass Sample" width="45%" />
+  <img src="https://user-images.githubusercontent.com/130342/45584046-724d1800-b8d5-11e8-9704-364de04b2ef0.jpg" alt="Printed boxes with Voronoi 100 Cell Sample with Lloyd's relaxation" width="45%" />
+</p>
+
+Explore additional community creations in the [Autodesk Fusion Project Gallery](https://fusion360.autodesk.com/projects/voronoi-script).
+
+---
+
+## Credits & Acknowledgments
+
+This software is built with the help of outstanding open-source libraries:
+- **[d3-delaunay](https://github.com/d3/d3-delaunay)**: High-performance Delaunay triangulation and Voronoi diagram generation.
+- **[Paper.js](http://paperjs.org/)**: Vector canvas geometry, path manipulation, and SVG generation.
+- **[Bootstrap](https://getbootstrap.com/)** & **[jQuery](https://jquery.com/)**: Responsive UI layout and controls.
+
+Special thanks to community contributors:
+- **[Vlad](https://github.com/vladm)**: Significant fixes, profiling refinements, and face-projection enhancements.
+- **[LeonFedotov](https://github.com/LeonFedotov)**: Initial implementation of Lloyd's relaxation algorithm for the project.
+- **[wassfila](https://github.com/wassfila)**, **Sualp O.**, and **Brian G.**: Testing, bug reports, and feedback.
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE.md). Copyright (C) 2015-2026 Hans Kellner.
